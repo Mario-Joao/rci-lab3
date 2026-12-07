@@ -1,0 +1,38 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+  config.ssh.insert_key = false
+  config.vbguest.auto_update = false
+  config.ssh.forward_x11 = true
+
+  config.vm.define "webserver" do |web_config|
+    web_config.vm.box = "ubuntu/trusty64"
+    web_config.vm.hostname = "webserver"
+    web_config.vm.network "private_network", ip: "192.168.56.21"
+    web_config.vm.synced_folder "html", "/home/vagrant/html"
+
+    web_config.vm.provider "virtualbox" do |vb|
+      vb.name = "webserver-lab3"
+      opts = ["modifyvm", :id, "--natdnshostresolver1", "on"]
+      vb.customize opts
+      vb.memory = "256"
+    end
+  end
+
+  config.vm.define "client" do |client_config|
+    client_config.vm.box = "ubuntu/trusty64"
+    client_config.vm.hostname = "client"
+    client_config.vm.network "private_network", ip: "192.168.56.11"
+    client_config.vm.synced_folder "html", "/home/vagrant/html"
+
+    client_config.vm.provider "virtualbox" do |vb|
+      vb.name = "client-lab3"
+      opts = ["modifyvm", :id, "--natdnshostresolver1", "on"]
+      vb.customize opts
+      vb.memory = "256"
+    end
+
+    client_config.vm.provision "shell", path: "bootstrap-client.sh"
+  end
+end
